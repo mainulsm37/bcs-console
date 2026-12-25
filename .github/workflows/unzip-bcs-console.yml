@@ -1,11 +1,7 @@
 name: Extract BCS Console ZIP
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "bcs-console-main.zip"
-      - ".github/workflows/unzip-bcs-console.yml"
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -36,7 +32,8 @@ jobs:
           target.mkdir()
           total = 0
           with ZipFile(archive) as z:
-              for item in z.infolist():
+              entries = z.infolist()
+              for item in entries:
                   p = Path(item.filename)
                   if p.is_absolute() or ".." in p.parts:
                       raise SystemExit(f"Unsafe archive path: {item.filename}")
@@ -50,7 +47,7 @@ jobs:
                       out.parent.mkdir(parents=True, exist_ok=True)
                       with z.open(item) as src, out.open("wb") as dst:
                           shutil.copyfileobj(src, dst)
-          print(f"Extracted {len(z.infolist())} entries; expanded bytes: {total}")
+          print(f"Extracted {len(entries)} entries; expanded bytes: {total}")
           PY
 
       - name: Commit extracted files and remove temporary workflow
